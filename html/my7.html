@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>DOM Practice</title>
+</head>
+<body>
+
+  <!-- Text -->
+  <h1 id="title">Hello</h1>
+
+  <!-- Button -->
+  <button id="btn">Click Me</button>
+
+  <!-- Bulb -->
+  <br><br>
+  <img id="bulb" src="https://img.freepik.com/free-vector/realistic-light-bulb-with-electricity_23-2149129410.jpg?semt=ais_incoming&w=740&q=80" width="100">
+  <br>
+  <button onclick="onLight()">ON</button>
+  <button onclick="offLight()">OFF</button>
+
+  <script>
+    // Select elements
+    let title = document.getElementById("title");
+    let btn = document.getElementById("btn");
+
+    // Change text & style
+    title.innerText = "Welcome!";
+    title.style.color = "red";
+    title.style.fontSize = "30px";
+
+    // Button click event
+    btn.addEventListener("click", function () {
+      title.innerText = "Clicked!";
+    });
+
+    // Bulb ON
+    function onLight() {
+      document.getElementById("bulb").src = "https://img.freepik.com/free-vector/realistic-light-bulb-with-electricity_23-2149129410.jpg?semt=ais_incoming&w=740&q=80";
+    }
+
+    // Bulb OFF
+    function offLight() {
+      document.getElementById("bulb").src = "https://upload.wikimedia.org/wikipedia/commons/b/b4/Gluehlampe_01_KMJ.png";
+    }
+  </script>
+
+</body>
+</html>

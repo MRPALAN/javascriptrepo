@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeonHub</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+  display: flex;
+}
+.sidebar {
+  width: 200px;
+  background: #020617;
+  padding: 20px;
+}
+.sidebar button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  background: #22d3ee;
+  border: none;
+  cursor: pointer;
+}
+.main {
+  flex: 1;
+  padding: 20px;
+}
+.card {
+  background: rgba(255,255,255,0.05);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+button {
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <button onclick="show('todo')">ToDo</button>
+  <button onclick="show('calc')">Calculator</button>
+  <button onclick="show('timer')">Timer</button>
+  <button onclick="show('notes')">Notes</button>
+</div>
+
+<div class="main">
+  <div id="todo" class="card">
+    <h2>ToDo</h2>
+    <input id="taskInput" placeholder="Task">
+    <button onclick="addTask()">Add</button>
+    <ul id="taskList"></ul>
+  </div>
+
+  <div id="calc" class="card" style="display:none">
+    <h2>Calculator</h2>
+    <input id="calcInput">
+    <button onclick="calc()">=</button>
+    <p id="calcResult"></p>
+  </div>
+
+  <div id="timer" class="card" style="display:none">
+    <h2>Timer</h2>
+    <p id="time">0</p>
+    <button onclick="startTimer()">Start</button>
+  </div>
+
+  <div id="notes" class="card" style="display:none">
+    <h2>Notes</h2>
+    <textarea id="note"></textarea>
+    <button onclick="saveNote()">Save</button>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.card').forEach(c => c.style.display='none');
+  document.getElementById(id).style.display='block';
+}
+
+// TODO
+function addTask() {
+  let input = document.getElementById('taskInput');
+  let li = document.createElement('li');
+  li.innerText = input.value;
+  document.getElementById('taskList').appendChild(li);
+  input.value='';
+}
+
+// CALC
+function calc() {
+  let val = document.getElementById('calcInput').value;
+  document.getElementById('calcResult').innerText = eval(val);
+}
+
+// TIMER
+let t=0;
+function startTimer() {
+  setInterval(()=>{
+    t++;
+    document.getElementById('time').innerText=t;
+  },1000);
+}
+
+// NOTES
+function saveNote() {
+  localStorage.setItem('note', document.getElementById('note').value);
+}
+
+document.getElementById('note').value = localStorage.getItem('note') || '';
+</script>
+
+</body>
+</html>
+

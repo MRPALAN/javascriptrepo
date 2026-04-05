@@ -1,0 +1,427 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=DM+Sans:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .joke-app {
+    min-height: 500px;
+    background: #0f0c1a;
+    border-radius: 16px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .joke-app::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,180,0,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .joke-app::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,70,130,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .title-block {
+    text-align: center;
+    z-index: 1;
+  }
+
+  .title-block h1 {
+    font-family: 'Bangers', cursive;
+    font-size: 42px;
+    letter-spacing: 3px;
+    color: #FFB400;
+    line-height: 1;
+    text-shadow: 3px 3px 0 #b37a00;
+  }
+
+  .title-block p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .category-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    z-index: 1;
+  }
+
+  .cat-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .cat-btn:hover {
+    background: rgba(255,180,0,0.12);
+    border-color: rgba(255,180,0,0.4);
+    color: #FFB400;
+  }
+
+  .cat-btn.active {
+    background: #FFB400;
+    border-color: #FFB400;
+    color: #0f0c1a;
+    font-weight: 500;
+  }
+
+  .joke-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 2rem 2rem 1.75rem;
+    width: 100%;
+    min-height: 190px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: opacity 0.25s;
+    position: relative;
+  }
+
+  .joke-card.fading { opacity: 0; }
+
+  .joke-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+  }
+
+  .joke-setup {
+    font-size: 18px;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1.5;
+  }
+
+  .joke-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.2);
+    font-size: 12px;
+  }
+
+  .joke-divider::before, .joke-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .punchline-reveal {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    animation: slideUp 0.3s ease;
+  }
+
+  .punchline-reveal.visible { display: flex; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .punchline-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,180,0,0.5);
+  }
+
+  .punchline-text {
+    font-family: 'Bangers', cursive;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: #FFB400;
+    line-height: 1.3;
+  }
+
+  .reveal-btn {
+    align-self: flex-start;
+    margin-top: 4px;
+    background: transparent;
+    border: 1px dashed rgba(255,180,0,0.4);
+    color: rgba(255,180,0,0.7);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .reveal-btn:hover {
+    background: rgba(255,180,0,0.1);
+    color: #FFB400;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    z-index: 1;
+  }
+
+  .action-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Bangers', cursive;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  .action-btn:active { transform: scale(0.97); }
+
+  .btn-next {
+    background: #FFB400;
+    color: #0f0c1a;
+  }
+
+  .btn-next:hover { opacity: 0.9; }
+
+  .btn-copy {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.1);
+    flex: 0 0 auto;
+    width: 54px;
+    font-size: 18px;
+  }
+
+  .btn-copy:hover { background: rgba(255,255,255,0.1); }
+
+  .rating-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 1;
+  }
+
+  .rating-row span {
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .star {
+    font-size: 22px;
+    cursor: pointer;
+    filter: grayscale(1);
+    transition: filter 0.15s, transform 0.15s;
+  }
+
+  .star:hover, .star.lit { filter: none; transform: scale(1.15); }
+
+  .counter {
+    margin-left: auto;
+    font-size: 12px;
+    color: rgba(255,255,255,0.2);
+  }
+
+  .copy-toast {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.9);
+    color: #0f0c1a;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  .copy-toast.show { opacity: 1; }
+</style>
+
+<div class="joke-app">
+  <div class="title-block">
+    <h1>😂 JOKE MACHINE</h1>
+    <p>Powered by questionable humor</p>
+  </div>
+
+  <div class="category-bar" id="catBar"></div>
+
+  <div class="joke-card" id="jokeCard">
+    <div class="joke-label">Setup</div>
+    <div class="joke-setup" id="setup">Loading first joke...</div>
+    <div id="punchWrap">
+      <button class="reveal-btn" id="revealBtn" onclick="revealPunchline()">Reveal punchline 👇</button>
+      <div class="punchline-reveal" id="punchline">
+        <div class="joke-divider">punchline</div>
+        <div class="punchline-label">Punchline</div>
+        <div class="punchline-text" id="punchText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rating-row">
+    <span>Rate it:</span>
+    <span class="star" id="s1" onclick="rate(1)">⭐</span>
+    <span class="star" id="s2" onclick="rate(2)">⭐</span>
+    <span class="star" id="s3" onclick="rate(3)">⭐</span>
+    <span class="star" id="s4" onclick="rate(4)">⭐</span>
+    <span class="star" id="s5" onclick="rate(5)">⭐</span>
+    <span class="counter" id="counter">Joke #1</span>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn btn-next" onclick="nextJoke()">NEXT JOKE 🎤</button>
+    <button class="action-btn btn-copy" title="Copy joke" onclick="copyJoke()">📋</button>
+  </div>
+
+  <div class="copy-toast" id="toast">Copied! 📎</div>
+</div>
+
+<script>
+const jokes = {
+  general: [
+    { s: "Why don't scientists trust atoms?", p: "Because they make up everything!" },
+    { s: "I told my wife she was drawing her eyebrows too high.", p: "She looked surprised." },
+    { s: "What do you call a fake noodle?", p: "An impasta!" },
+    { s: "Why did the scarecrow win an award?", p: "Because he was outstanding in his field!" },
+    { s: "I used to hate facial hair…", p: "…but then it grew on me." },
+    { s: "Why can't you give Elsa a balloon?", p: "Because she'll let it go." },
+    { s: "Did you hear about the mathematician who's afraid of negative numbers?", p: "He'll stop at nothing to avoid them." },
+    { s: "Why do cows wear bells?", p: "Because their horns don't work!" },
+  ],
+  tech: [
+    { s: "Why do programmers prefer dark mode?", p: "Because light attracts bugs!" },
+    { s: "A SQL query walks into a bar, walks up to two tables and asks…", p: "\"Can I join you?\"" },
+    { s: "Why did the developer go broke?", p: "Because he used up all his cache!" },
+    { s: "How many programmers does it take to change a light bulb?", p: "None — that's a hardware problem." },
+    { s: "What's a computer's favorite snack?", p: "Microchips!" },
+    { s: "Why was the JavaScript developer sad?", p: "Because he didn't Node how to Express himself." },
+  ],
+  food: [
+    { s: "What do you call cheese that isn't yours?", p: "Nacho cheese!" },
+    { s: "Why did the banana go to the doctor?", p: "Because it wasn't peeling well!" },
+    { s: "I'm on a seafood diet.", p: "I see food, and I eat it." },
+    { s: "What did the sushi say to the bee?", p: "Wasabi!" },
+    { s: "Why did the cookie cry?", p: "Because its mother was a wafer so long!" },
+  ],
+  animal: [
+    { s: "What do you call a sleeping dinosaur?", p: "A dino-snore!" },
+    { s: "Why don't elephants use computers?", p: "Because they're afraid of the mouse!" },
+    { s: "What do you call a fish without eyes?", p: "A fsh!" },
+    { s: "Why did the cat sit on the computer?", p: "To keep an eye on the mouse!" },
+    { s: "What do you call a bear with no teeth?", p: "A gummy bear!" },
+  ],
+};
+
+const categories = ['general','tech','food','animal'];
+const labels = { general:'😂 General', tech:'💻 Tech', food:'🍕 Food', animal:'🐾 Animals' };
+let current = 'general';
+let jokeCount = 0;
+let usedIndexes = {};
+categories.forEach(c => usedIndexes[c] = []);
+
+function buildCatBar() {
+  const bar = document.getElementById('catBar');
+  categories.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (c === current ? ' active' : '');
+    btn.textContent = labels[c];
+    btn.onclick = () => setCategory(c);
+    btn.id = 'cat-' + c;
+    bar.appendChild(btn);
+  });
+}
+
+function setCategory(c) {
+  current = c;
+  categories.forEach(cat => {
+    document.getElementById('cat-' + cat).className = 'cat-btn' + (cat === c ? ' active' : '');
+  });
+  nextJoke(true);
+}
+
+function getRandomJoke(cat) {
+  const pool = jokes[cat];
+  let avail = pool.map((_,i)=>i).filter(i => !usedIndexes[cat].includes(i));
+  if (avail.length === 0) { usedIndexes[cat] = []; avail = pool.map((_,i)=>i); }
+  const pick = avail[Math.floor(Math.random() * avail.length)];
+  usedIndexes[cat].push(pick);
+  return pool[pick];
+}
+
+function nextJoke(immediate) {
+  const card = document.getElementById('jokeCard');
+  card.classList.add('fading');
+  setTimeout(() => {
+    const j = getRandomJoke(current);
+    jokeCount++;
+    document.getElementById('setup').textContent = j.s;
+    document.getElementById('punchText').textContent = j.p;
+    document.getElementById('punchline').classList.remove('visible');
+    document.getElementById('revealBtn').style.display = '';
+    document.getElementById('counter').textContent = 'Joke #' + jokeCount;
+    clearStars();
+    card.classList.remove('fading');
+  }, immediate ? 0 : 250);
+}
+
+function revealPunchline() {
+  document.getElementById('punchline').classList.add('visible');
+  document.getElementById('revealBtn').style.display = 'none';
+}
+
+function clearStars() {
+  for (let i = 1; i <= 5; i++) document.getElementById('s'+i).classList.remove('lit');
+}
+
+function rate(n) {
+  clearStars();
+  for (let i = 1; i <= n; i++) document.getElementById('s'+i).classList.add('lit');
+}
+
+function copyJoke() {
+  const s = document.getElementById('setup').textContent;
+  const p = document.getElementById('punchText').textContent;
+  navigator.clipboard.writeText(s + '\n\n' + p).catch(()=>{});
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+buildCatBar();
+nextJoke(true);
+</script>

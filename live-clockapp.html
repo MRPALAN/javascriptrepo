@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live Clock</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #050810;
+      --panel: #0a0f1e;
+      --accent: #00f5c4;
+      --accent2: #0066ff;
+      --accent3: #ff2d78;
+      --text: #c8e0ff;
+      --dim: #2a3a5c;
+      --glow: 0 0 12px #00f5c4aa, 0 0 40px #00f5c420;
+      --glow2: 0 0 8px #0066ffaa;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,196,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,196,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Radial vignette */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, #050810 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      animation: fadeIn 1.2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top label */
+    .system-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 6px;
+      color: var(--accent);
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    /* Main clock container */
+    .clock-panel {
+      background: var(--panel);
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      padding: 48px 56px 40px;
+      position: relative;
+      box-shadow: 0 0 0 1px #0a1428, 0 0 60px #00f5c410, inset 0 1px 0 #1a2a4a;
+    }
+
+    /* Corner brackets */
+    .clock-panel::before,
+    .clock-panel::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.7;
+    }
+    .clock-panel::before {
+      top: -1px; left: -1px;
+      border-width: 2px 0 0 2px;
+      border-radius: 3px 0 0 0;
+    }
+    .clock-panel::after {
+      bottom: -1px; right: -1px;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 3px 0;
+    }
+
+    /* Inner corner brackets */
+    .corner-tr, .corner-bl {
+      position: absolute;
+      width: 18px; height: 18px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.7;
+    }
+    .corner-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
+    .corner-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
+
+    /* Horizontal scanline */
+    .scanline {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: scan 3s linear infinite;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    @keyframes scan {
+      0%   { top: 0; opacity: 0.4; }
+      50%  { opacity: 0.8; }
+      100% { top: 100%; opacity: 0.1; }
+    }
+
+    /* Time display */
+    .time-display {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .time-segment {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .digits {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(64px, 12vw, 100px);
+      color: var(--accent);
+      text-shadow: var(--glow);
+      line-height: 1;
+      letter-spacing: 2px;
+      transition: color 0.1s;
+    }
+
+    .digits.pulse {
+      color: #fff;
+      text-shadow: 0 0 20px #fff, var(--glow);
+    }
+
+    .seg-label {
+      font-size: 9px;
+      letter-spacing: 4px;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-top: 6px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .colon {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(60px, 11vw, 96px);
+      color: var(--accent);
+      line-height: 1;
+      opacity: 1;
+      transition: opacity 0.1s;
+      margin-bottom: 18px;
+      text-shadow: var(--glow);
+      animation: blinkColon 1s step-end infinite;
+    }
+    @keyframes blinkColon {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.15; }
+    }
+
+    /* AM/PM badge */
+    .ampm {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      letter-spacing: 3px;
+      color: var(--accent2);
+      text-shadow: var(--glow2);
+      border: 1px solid var(--accent2);
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 18px;
+      align-self: flex-end;
+      background: rgba(0,102,255,0.06);
+    }
+
+    /* Date row */
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--dim);
+      padding-top: 16px;
+    }
+
+    .date-pill {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--text);
+      opacity: 0.7;
+    }
+
+    .dot-sep {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent3);
+      box-shadow: 0 0 6px var(--accent3);
+    }
+
+    .day-name {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--accent3);
+      text-shadow: 0 0 8px var(--accent3);
+      text-transform: uppercase;
+    }
+
+    /* Unix timestamp */
+    .unix-row {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    /* Timezone */
+    .tz-row {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      opacity: 0.5;
+      letter-spacing: 3px;
+      text-align: center;
+    }
+
+    /* Bottom progress bar (seconds) */
+    .seconds-bar-wrap {
+      width: 100%;
+      height: 3px;
+      background: var(--dim);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .seconds-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 99px;
+      box-shadow: 0 0 8px var(--accent);
+      transition: width 0.25s linear;
+    }
+
+    .seconds-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--dim);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0;
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="wrapper">
+  <div class="system-label">// CHRONOS TERMINAL v2.4</div>
+
+  <div class="clock-panel" id="clockPanel">
+    <div class="corner-tr"></div>
+    <div class="corner-bl"></div>
+    <div class="scanline"></div>
+
+    <div class="time-display">
+      <div class="time-segment">
+        <div class="digits" id="hours">00</div>
+        <div class="seg-label">hours</div>
+      </div>
+      <div class="colon">:</div>
+      <div class="time-segment">
+        <div class="digits" id="minutes">00</div>
+        <div class="seg-label">min</div>
+      </div>
+      <div class="colon">:</div>
+      <div class="time-segment">
+        <div class="digits" id="seconds">00</div>
+        <div class="seg-label">sec</div>
+      </div>
+      <div class="ampm" id="ampm">AM</div>
+    </div>
+
+    <div class="date-row">
+      <div class="day-name" id="dayName">---</div>
+      <div class="dot-sep"></div>
+      <div class="date-pill" id="dateFull">---- -- --</div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <div class="seconds-bar-wrap">
+        <div class="seconds-bar" id="secBar" style="width: 0%"></div>
+      </div>
+      <div class="seconds-label" id="secLabel">00 / 60s</div>
+    </div>
+  </div>
+
+  <div class="unix-row">UNIX &nbsp;<span id="unix">0000000000</span></div>
+  <div class="tz-row" id="tzRow">TZ / ---</div>
+</div>
+
+<script>
+  // Particles
+  const particleWrap = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.width = p.style.height = (Math.random() > 0.7 ? '3px' : '2px');
+    if (Math.random() > 0.6) p.style.background = '#0066ff';
+    particleWrap.appendChild(p);
+  }
+
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  let lastSec = -1;
+
+  function tick() {
+    const now = new Date();
+    const h24 = now.getHours();
+    const h12 = h24 % 12 || 12;
+    const m = now.getMinutes();
+    const s = now.getSeconds();
+    const ms = now.getMilliseconds();
+    const ampm = h24 < 12 ? 'AM' : 'PM';
+
+    document.getElementById('hours').textContent   = pad(h12);
+    document.getElementById('minutes').textContent = pad(m);
+    document.getElementById('seconds').textContent = pad(s);
+    document.getElementById('ampm').textContent    = ampm;
+
+    document.getElementById('dayName').textContent  = days[now.getDay()].toUpperCase();
+    document.getElementById('dateFull').textContent =
+      `${now.getFullYear()} · ${months[now.getMonth()]} · ${pad(now.getDate())}`;
+
+    // Seconds bar — smooth with ms
+    const pct = ((s + ms / 1000) / 60) * 100;
+    document.getElementById('secBar').style.width = pct + '%';
+    document.getElementById('secLabel').textContent = pad(s) + ' / 60s';
+
+    // Unix
+    document.getElementById('unix').textContent = Math.floor(now.getTime() / 1000);
+
+    // Timezone
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const offset = -now.getTimezoneOffset();
+    const offSign = offset >= 0 ? '+' : '-';
+    const offH = pad(Math.floor(Math.abs(offset) / 60));
+    const offM = pad(Math.abs(offset) % 60);
+    document.getElementById('tzRow').textContent = `TZ / ${tz}  UTC${offSign}${offH}:${offM}`;
+
+    // Pulse on second change
+    if (s !== lastSec) {
+      lastSec = s;
+      ['hours','minutes','seconds'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('pulse');
+        setTimeout(() => el.classList.remove('pulse'), 120);
+      });
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  tick();
+</script>
+</body>
+</html>
